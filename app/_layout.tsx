@@ -1,24 +1,23 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import { Stack } from "expo-router";
+import { createContext, useContext, useState } from 'react';
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
 
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+const ImageContext = createContext<any>(undefined);
+
+export function useFotos(){
+  const context = useContext(ImageContext);
+  return context;
+}
+
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  const [fotos, setFotos] = useState<string[]>([]);
+  
+  const adicionarFoto = (uri: string) => {
+    setFotos((prev) => [...prev, uri]);
+  };
 
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
-  );
+  return <ImageContext.Provider value={{ fotos, adicionarFoto }}>
+    <Stack />
+  </ImageContext.Provider>;
 }
